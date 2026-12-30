@@ -4,13 +4,13 @@
 
 BandScope treats the PDF parser, its transitive HTTP client, and the package-manager runtime that materializes their reviewed lock as one security-release boundary:
 
-- `pdfjs-dist` is pinned exactly to `6.2.108`;
+- `pdfjs-dist` is pinned exactly to `6.5.438`;
 - `undici` is pinned exactly to `7.29.0` through the root npm override; and
 - npm `10.9.9` is the approved generator for reviewed root-workspace dependency updates. Primary CI activates that project-pinned npm through Node-bundled Corepack, verifies npm's own bundled `tar` is at least `7.5.19`, and only then consumes the committed lock through frozen validation rather than re-resolving it.
 
-Repository dependency/security tooling reported the protected-base `pdfjs-dist@6.1.200` as requiring a newer floor. That finding is kept distinct from the older, GitHub-reviewed CVE-2024-4367 / GHSA-wgrm-67xf-hhpq: the 2024 advisory affected `pdfjs-dist <=4.1.392` and was fixed in `4.2.67`, so it is historical parser-risk context and is **not** evidence that `6.1.200` was affected by that CVE. BandScope pins the current `6.2.108` artifact selected by the repository security baseline and requires current-head audit/security evidence rather than misattributing a scanner result to an unrelated advisory.
+Repository dependency/security tooling reported the protected-base `pdfjs-dist@6.1.200` as requiring a newer floor. That finding is kept distinct from the older, GitHub-reviewed CVE-2024-4367 / GHSA-wgrm-67xf-hhpq: the 2024 advisory affected `pdfjs-dist <=4.1.392` and was fixed in `4.2.67`, so it is historical parser-risk context and is **not** evidence that `6.1.200` was affected by that CVE. BandScope then pinned the `6.2.108` artifact selected by the repository security baseline and required current-head audit/security evidence rather than misattributing a scanner result to an unrelated advisory. The pin has since moved to `6.5.438`: releases `6.3.289` through `6.5.438` carry input-validation and resource-exhaustion bound fixes in the parser paths this boundary exposes to untrusted local files (font-family CSS serialization, bounded regular expressions and cyclic AcroForm field walks, bounded CFF/CMap parsing, automatic text-field sizing without a CPU denial of service, and bounded PostScript Type 4 compilation). Those fixes are the upgrade reason; no GitHub-reviewed advisory is claimed for `6.2.108`, and pre-disclosure scanner intelligence is not presented as a GHSA or CVE. The upstream `DocumentInitParameters` contract and XML parser implementation were re-checked at `v6.5.438` before the move, and adversarial PDF verification was repeated against the new artifact.
 
-PDF.js `6.2.108` no longer exposes the legacy `isEvalSupported` member in its public `DocumentInitParameters` contract, and `getDocument` no longer reads that member. BandScope therefore does not cast or pass an unknown option that would be ignored while creating false assurance. The parser boundary is reinforced by a narrow data-only call, copied caller-owned bytes, a same-origin bundled worker, explicit `enableXfa: false`, and explicit `useWorkerFetch: false`.
+PDF.js `6.5.438` does not expose the legacy `isEvalSupported` member in its public `DocumentInitParameters` contract, and `getDocument` no longer reads that member. BandScope therefore does not cast or pass an unknown option that would be ignored while creating false assurance. The parser boundary is reinforced by a narrow data-only call, copied caller-owned bytes, a same-origin bundled worker, explicit `enableXfa: false`, and explicit `useWorkerFetch: false`. PDF.js `6.5.438` can offload canvas drawing to a renderer worker, but that path stays inactive here: `GlobalWorkerOptions.rendererSrc` is never set, so rendering remains on the main thread and no renderer-worker asset is emitted or loaded under the Tauri `script-src 'self'` policy. Enabling it later is a separate baseline change that must bundle the renderer asset same-origin and re-verify the content security policy.
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     B --> D[Data-only DocumentInitParameters]
     D --> X[XFA disabled]
     D --> F[Worker helper fetch disabled]
-    X --> C[pdfjs-dist 6.2.108]
+    X --> C[pdfjs-dist 6.5.438]
     F --> C
     C --> W[Same-origin bundled worker]
     W --> R[Canvas render]
@@ -95,11 +95,11 @@ GitHub. (2024). *PDF.js vulnerable to arbitrary JavaScript execution upon openin
 
 GitHub. (2026). *node-tar: Decompression/parse DoS via unlimited input* (GHSA-23hp-3jrh-7fpw; CVE-2026-59873) [Security advisory]. https://github.com/advisories/GHSA-23hp-3jrh-7fpw
 
-Mozilla. (2026). *Document initialization parameters in PDF.js 6.2.108* [Source code]. GitHub. https://github.com/mozilla/pdf.js/blob/v6.2.108/src/display/api.js
+Mozilla. (2026). *Document initialization parameters in PDF.js 6.5.438* [Source code]. GitHub. https://github.com/mozilla/pdf.js/blob/v6.5.438/src/display/api.js
 
-Mozilla. (2026). *PDF.js XML parser in version 6.2.108* [Source code]. GitHub. https://github.com/mozilla/pdf.js/blob/v6.2.108/src/core/xml_parser.js
+Mozilla. (2026). *PDF.js XML parser in version 6.5.438* [Source code]. GitHub. https://github.com/mozilla/pdf.js/blob/v6.5.438/src/core/xml_parser.js
 
-Mozilla. (2026). *PDF.js 6.2.108* [Software release]. https://github.com/mozilla/pdf.js/releases/tag/v6.2.108
+Mozilla. (2026). *PDF.js 6.5.438* [Software release]. https://github.com/mozilla/pdf.js/releases/tag/v6.5.438
 
 Node.js contributors. (2026). *Corepack* [Software documentation]. GitHub. https://github.com/nodejs/corepack
 
