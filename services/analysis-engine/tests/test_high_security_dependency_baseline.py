@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
-_PDFJS_VERSION = "6.2.108"
+_PDFJS_VERSION = "6.5.438"
 _UNDICI_VERSION = "7.29.0"
 _PDFJS_INTEGRITY = (
-    "sha512-YxFb+SQcodN2rnX9Tn3dHYlqfb7NjlzzfONPpJd+AKoKtUjEdevTfbC07d5Tcczz"
-    "OK6261auRkP/M8OBHs9vFQ=="
+    "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907W"
+    "HOg1JYOvLhP756boddFxpA=="
 )
 _UNDICI_INTEGRITY = (
     "sha512-IDxfleLmmbSskfWSUATiN1nfn2rDuvnMOqb5CWR92iIfojA0Ud+ulOAAEQ57LPr9"
@@ -49,7 +49,7 @@ def test_lock_records_match_exact_registry_artifacts_and_preserve_peer_metadata(
     assert isinstance(desktop, dict)
     assert desktop["dependencies"]["pdfjs-dist"] == _PDFJS_VERSION  # type: ignore[index]
 
-    pdfjs = packages["node_modules/pdfjs-dist"]
+    pdfjs = packages["apps/desktop/node_modules/pdfjs-dist"]
     assert isinstance(pdfjs, dict)
     assert pdfjs["version"] == _PDFJS_VERSION
     assert pdfjs["resolved"] == (

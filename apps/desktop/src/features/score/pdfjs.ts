@@ -23,7 +23,7 @@ export function configureScorePdfWorker(): void {
  * handed to pdf.js because pdf.js transfers the underlying buffer to its
  * worker, which would otherwise detach the caller's copy and break retries.
  *
- * XFA rendering is explicitly disabled even though pdf.js 6.2.108 defaults it
+ * XFA rendering is explicitly disabled even though pdf.js 6.5.438 defaults it
  * to `false`, and worker-side resource fetching is explicitly disabled. These
  * settings make the parser boundary fail closed against XML-form activation
  * and remote helper-resource acquisition instead of relying on upstream
